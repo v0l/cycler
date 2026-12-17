@@ -91,6 +91,10 @@ jobs:
           else
             cp "${bin_dir}/cycler" "${bin_dir}/cycler-ui" "dist/${name}/"
           fi
+          if [ "${{ runner.os }}" = "Linux" ]; then
+            cp packaging/linux/cycler.desktop "dist/${name}/"
+            cp crates/ui/assets/icon-256.png "dist/${name}/cycler.png"
+          fi
           cp README.md LICENSE "dist/${name}/"
           cd dist
           if [ "${{ matrix.archive }}" = "zip" ]; then
@@ -197,3 +201,12 @@ jobs:
           debs: dist/*.deb
           user: ${{ secrets.APT_API_USER }}
           password: ${{ secrets.APT_API_PASSWORD }}
+
+      - uses: v0l/aur-publish@v1
+        if: ${{ !contains(github.event.inputs.tag || github.ref_name, '-rc') }}
+        with:
+          package: cycler-bin
+          template: packaging/aur/PKGBUILD.in
+          x86_64-url: https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag || github.ref_name }}/cycler-${{ github.event.inputs.tag || github.ref_name }}-x86_64-unknown-linux-gnu.tar.gz
+          aarch64-url: https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag || github.ref_name }}/cycler-${{ github.event.inputs.tag || github.ref_name }}-aarch64-unknown-linux-gnu.tar.gz
+          ssh-key: ${{ secrets.AUR_SSH_KEY }}
