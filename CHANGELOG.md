@@ -6,6 +6,14 @@ All notable changes to Cycler are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-23
+
+### Fixed
+- The Arch package depends on the window and graphics libraries Cycler loads, so it no longer panics at start on a clean install.
+
+### Added
+- Releases publish the `.deb` to apt.v0l.io and the `cycler-bin` package to the AUR.
+
 ## [0.2.2] - 2026-11-25
 
 ### Changed
