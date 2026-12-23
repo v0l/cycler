@@ -51,7 +51,10 @@ fn parse_rules(rules: &str) -> Vec<(String, String)> {
 }
 
 fn udevadm_verifies(rules: &Path) -> Option<bool> {
-    let help = Command::new("udevadm").args(["verify", "--help"]).output().ok()?;
+    let help = Command::new("udevadm")
+        .args(["verify", "--help"])
+        .output()
+        .ok()?;
     if !help.status.success() {
         return None;
     }
@@ -100,8 +103,13 @@ fn udev_rules_verify_and_match_the_supported_devices() {
     for (vid, pid) in &ids {
         let known = dl24.to_lowercase().contains(&format!("0x{vid}"))
             && dl24.to_lowercase().contains(&format!("0x{pid}"))
-            || registry.to_lowercase().contains(&format!("0x{vid}, 0x{pid}"));
-        assert!(known, "{vid}:{pid} is in the rules but in no supported device");
+            || registry
+                .to_lowercase()
+                .contains(&format!("0x{vid}, 0x{pid}"));
+        assert!(
+            known,
+            "{vid}:{pid} is in the rules but in no supported device"
+        );
     }
     for line in rules.lines() {
         if line.contains("SUBSYSTEM==\"tty\"") && line.contains("SUBSYSTEMS==\"usb\"") {
@@ -125,7 +133,9 @@ fn packages_and_docs_carry_the_rules() {
     let base = root();
     let deb = read(&base.join("crates/cli/Cargo.toml"));
     assert!(
-        deb.contains("[\"../../packaging/linux/60-cycler.rules\", \"usr/lib/udev/rules.d/\", \"644\"]"),
+        deb.contains(
+            "[\"../../packaging/linux/60-cycler.rules\", \"usr/lib/udev/rules.d/\", \"644\"]"
+        ),
         "deb assets miss the rules"
     );
     let release = read(&base.join(".github/workflows/release.yml"));
@@ -134,8 +144,14 @@ fn packages_and_docs_carry_the_rules() {
         "tarball misses the rules"
     );
     let aur = read(&base.join("packaging/aur/PKGBUILD.in"));
-    assert!(aur.contains("usr/lib/udev/rules.d/"), "AUR package misses the rules");
+    assert!(
+        aur.contains("usr/lib/udev/rules.d/"),
+        "AUR package misses the rules"
+    );
     let readme = read(&base.join("README.md"));
-    assert!(readme.contains("packaging/linux/60-cycler.rules"), "README misses the rules");
+    assert!(
+        readme.contains("packaging/linux/60-cycler.rules"),
+        "README misses the rules"
+    );
     assert!(readme.contains("### Linux"), "README lacks a Linux section");
 }
