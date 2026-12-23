@@ -93,6 +93,7 @@ jobs:
           fi
           if [ "${{ runner.os }}" = "Linux" ]; then
             cp packaging/linux/cycler.desktop "dist/${name}/"
+            cp packaging/linux/60-cycler.rules "dist/${name}/"
             cp crates/ui/assets/icon-256.png "dist/${name}/cycler.png"
           fi
           cp README.md LICENSE "dist/${name}/"

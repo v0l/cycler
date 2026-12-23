@@ -6,6 +6,9 @@ All notable changes to Cycler are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Linux packages install udev rules tagging the DL24 and USB serial adapters `uaccess`, so a logged in user gets the device with no group or root.
+
 ## [0.2.3] - 2026-12-23
 
 ### Fixed

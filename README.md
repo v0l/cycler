@@ -69,6 +69,10 @@ Devices are enumerated at runtime, never hardcoded:
 cycler devices
 ```
 
+### Linux
+
+The Atorch DL24 load and any USB serial adapter need no group or root: [`packaging/linux/60-cycler.rules`](packaging/linux/60-cycler.rules) tags them `uaccess`, so the logged in user gets the device. The `.deb` and the AUR package install it to `/usr/lib/udev/rules.d/` and the `.tar.gz` carries it; for the archive copy it there and run `sudo udevadm control --reload && sudo udevadm trigger`. Bluetooth needs no rule.
+
 ## Usage
 
 ```bash
