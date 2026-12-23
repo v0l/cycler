@@ -136,7 +136,10 @@ pub fn demo_update(at: Instant, minute: f64) -> Update {
             load_value: 0.0,
             load_cutoff_v: 45.0,
         },
-        note: format!("absorb {:.1} h, 52.50 V, {current:.2} A (term 2.50)", minute / 60.0),
+        note: format!(
+            "absorb {:.1} h, 52.50 V, {current:.2} A (term 2.50)",
+            minute / 60.0
+        ),
         running: true,
         plan_steps: 4,
         plan_repeat: 3,
@@ -201,10 +204,7 @@ impl Session {
                     return;
                 }
                 minute += step.as_secs_f64() / 60.0;
-                if up_tx
-                    .send(demo_update(Instant::now(), minute))
-                    .is_err()
-                {
+                if up_tx.send(demo_update(Instant::now(), minute)).is_err() {
                     return;
                 }
             }
@@ -304,8 +304,7 @@ fn mismatched(pack_v: f64, load_v: f64) -> bool {
 
 fn apply(d: &mut Devices, want: Demand, have: Demand, pack_v: f64) -> Result<(), String> {
     if let Some(c) = d.charger.as_mut() {
-        if want.charger_on
-            && (want.charger_a != have.charger_a || want.charger_v != have.charger_v)
+        if want.charger_on && (want.charger_a != have.charger_a || want.charger_v != have.charger_v)
         {
             c.set(want.charger_v, want.charger_a)
                 .map_err(|e| format!("{e:#}"))?;
@@ -318,8 +317,7 @@ fn apply(d: &mut Devices, want: Demand, have: Demand, pack_v: f64) -> Result<(),
         if !l.controllable() {
             return Ok(());
         }
-        if want.load_on
-            && (want.load_value != have.load_value || want.load_mode != have.load_mode)
+        if want.load_on && (want.load_value != have.load_value || want.load_mode != have.load_mode)
         {
             let _ = l.set_mode(want.load_mode, want.load_value);
         }
@@ -418,9 +416,7 @@ fn run(
                         match c.arm(v, a) {
                             Ok(true) => {}
                             Ok(false) => {
-                                refused = Some(
-                                    "this supply has no hardware limits to arm".into(),
-                                )
+                                refused = Some("this supply has no hardware limits to arm".into())
                             }
                             Err(e) => {
                                 refused = Some(format!("could not arm the supply: {e:#}"));
@@ -431,7 +427,10 @@ fn run(
                     demand = Demand::default();
                     let mut r = Runner::new(plan);
                     r.set_manual_load(
-                        dev.load.as_ref().map(|l| !l.controllable()).unwrap_or(false),
+                        dev.load
+                            .as_ref()
+                            .map(|l| !l.controllable())
+                            .unwrap_or(false),
                     );
                     runner = Some(r);
                 }
@@ -512,14 +511,28 @@ fn run(
                 .as_mut()
                 .and_then(|c| c.measure().ok())
                 .map(|s| (s.volts, s.amps)),
-            charger_output: dev.charger.as_mut().and_then(|c| c.output_on().ok().flatten()),
-            charger_regulation: dev.charger.as_mut().and_then(|c| c.regulation().ok().flatten()),
+            charger_output: dev
+                .charger
+                .as_mut()
+                .and_then(|c| c.output_on().ok().flatten()),
+            charger_regulation: dev
+                .charger
+                .as_mut()
+                .and_then(|c| c.regulation().ok().flatten()),
             load_name: dev.load_name.clone(),
             has_load: dev.load.is_some(),
             load: load_state,
             mismatch: None,
-            load_manual: dev.load.as_ref().map(|l| !l.controllable()).unwrap_or(false),
-            load_modes: dev.load.as_ref().map(|l| l.modes().to_vec()).unwrap_or_default(),
+            load_manual: dev
+                .load
+                .as_ref()
+                .map(|l| !l.controllable())
+                .unwrap_or(false),
+            load_modes: dev
+                .load
+                .as_ref()
+                .map(|l| l.modes().to_vec())
+                .unwrap_or_default(),
         };
 
         // Nothing is running, so nothing may be delivering. This catches a
@@ -572,14 +585,12 @@ fn run(
                             cycler_core::agree::Instrument {
                                 who: "the charger",
                                 volts: update.charger.map(|(v, _)| v),
-                                live: update.charger_output.unwrap_or(false)
-                                    || demand.charger_on,
+                                live: update.charger_output.unwrap_or(false) || demand.charger_on,
                             },
                             cycler_core::agree::Instrument {
                                 who: "the load",
                                 volts: load_state.map(|l| l.volts),
-                                live: load_state.map(|l| l.on).unwrap_or(false)
-                                    || demand.load_on,
+                                live: load_state.map(|l| l.on).unwrap_or(false) || demand.load_on,
                             },
                         ],
                     );

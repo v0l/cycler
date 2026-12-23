@@ -131,10 +131,7 @@ mod tests {
         };
         let first = format(&s, &row, &mut header, || "T".into());
         let mut lines = first.lines();
-        assert_eq!(
-            lines.next().unwrap(),
-            format!("{FIXED},c0,c1").as_str()
-        );
+        assert_eq!(lines.next().unwrap(), format!("{FIXED},c0,c1").as_str());
         let data = lines.next().unwrap();
         // Commas in a note would shift every later column.
         assert!(data.contains("ramp to 1.20 A; cap 3"));

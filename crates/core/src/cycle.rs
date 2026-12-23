@@ -18,8 +18,13 @@ impl Step {
             Step::Charge(c) => format!("charge {:?}", c.mode),
             Step::Rest(d) => format!("rest {}", minutes(*d)),
             Step::Discharge(d) => {
-            format!("discharge {} {:.2} {}", d.mode.label(), d.setpoint, d.mode.unit())
-        }
+                format!(
+                    "discharge {} {:.2} {}",
+                    d.mode.label(),
+                    d.setpoint,
+                    d.mode.unit()
+                )
+            }
         }
     }
 
@@ -267,12 +272,7 @@ impl Runner {
         }
     }
 
-    pub fn step_sample(
-        &mut self,
-        s: &Snapshot,
-        load: Option<LoadState>,
-        now: Instant,
-    ) -> Demand {
+    pub fn step_sample(&mut self, s: &Snapshot, load: Option<LoadState>, now: Instant) -> Demand {
         if self.done {
             return Demand::default();
         }

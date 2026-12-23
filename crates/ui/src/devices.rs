@@ -1,8 +1,8 @@
 use cycler_core::discover::{Backend, Candidate, Transport};
-use std::sync::mpsc::{Receiver, channel};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+use std::sync::mpsc::{Receiver, channel};
 
 /// One role's choice: which backend drives it, and which of the things found
 /// on this host it should open.
@@ -223,10 +223,7 @@ mod tests {
         c.restore("pylontech-console:/dev/ttyNOPE");
         assert_eq!(c.selected().unwrap().target, "/dev/ttyNOPE");
         assert!(c.selected().unwrap().label.contains("not present"));
-        assert_eq!(
-            c.spec().as_deref(),
-            Some("pylontech-console:/dev/ttyNOPE")
-        );
+        assert_eq!(c.spec().as_deref(), Some("pylontech-console:/dev/ttyNOPE"));
     }
 
     #[test]

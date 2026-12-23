@@ -103,7 +103,10 @@ pub enum Reason {
 
 impl Reason {
     pub fn empty(self) -> bool {
-        matches!(self, Reason::LoadOff | Reason::CellFloor | Reason::PackFloor)
+        matches!(
+            self,
+            Reason::LoadOff | Reason::CellFloor | Reason::PackFloor
+        )
     }
 }
 
@@ -198,10 +201,7 @@ impl Controller {
         // discharge is already over: its own cutoff fired, or someone
         // pressed the button. Waiting for the stall timer would blame the
         // bench for it, and the pack rebounds above the floor meanwhile.
-        let quit = self.load_on
-            && self.saw_load_on
-            && !self.manual
-            && load.is_some_and(|l| !l.on);
+        let quit = self.load_on && self.saw_load_on && !self.manual && load.is_some_and(|l| !l.on);
         let stop = if alarm.is_some() {
             Some(Reason::PackAlarm)
         } else if quit {
@@ -489,10 +489,7 @@ mod tests {
         let mut cold = snap(&[3200]);
         cold.temp_c = -25.0;
         let mut c = Controller::new(cfg());
-        assert_eq!(
-            c.step(&cold, None, Instant::now()),
-            Some(Reason::UnderTemp)
-        );
+        assert_eq!(c.step(&cold, None, Instant::now()), Some(Reason::UnderTemp));
         assert!(!c.load_on);
     }
 
@@ -501,10 +498,7 @@ mod tests {
         let mut s = snap(&[3200]);
         s.alarms = vec!["Discharge over current".into()];
         let mut c = Controller::new(cfg());
-        assert_eq!(
-            c.step(&s, None, Instant::now()),
-            Some(Reason::PackAlarm)
-        );
+        assert_eq!(c.step(&s, None, Instant::now()), Some(Reason::PackAlarm));
         assert!(!c.load_on);
         assert!(c.note.contains("Discharge over current"), "{}", c.note);
     }

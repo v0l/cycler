@@ -317,7 +317,10 @@ fn report(results: &[cycler_core::cycle::StepResult]) {
     let caps: Vec<f64> = results.iter().filter_map(|r| r.amp_hours).collect();
     if !caps.is_empty() {
         let mean = caps.iter().sum::<f64>() / caps.len() as f64;
-        println!("\nmeasured capacity: {mean:.2} Ah over {} discharge(s)", caps.len());
+        println!(
+            "\nmeasured capacity: {mean:.2} Ah over {} discharge(s)",
+            caps.len()
+        );
     }
 }
 
@@ -450,7 +453,14 @@ fn main() -> Result<()> {
                 temp_min_c: profile.chemistry.discharge_min_c(),
                 ..Default::default()
             });
-            let results = run_plan(pack.as_mut(), None, Some(load.as_mut()), plan, interval, log)?;
+            let results = run_plan(
+                pack.as_mut(),
+                None,
+                Some(load.as_mut()),
+                plan,
+                interval,
+                log,
+            )?;
             report(&results);
         }
         Cmd::Cycle {
@@ -479,12 +489,7 @@ fn main() -> Result<()> {
             pack.set_profile(profile);
             let mut charger = device::open_charger(&charger_spec)?;
             let mut load = cycler_core::open_discharger(&load_spec)?;
-            println!(
-                "{} <- {} / -> {}",
-                pack.name(),
-                charger.name(),
-                load.name()
-            );
+            println!("{} <- {} / -> {}", pack.name(), charger.name(), load.name());
             let plan = cycler_core::cycle::Plan::capacity(
                 charge::Config {
                     v_absorb: cv,
@@ -544,7 +549,14 @@ fn main() -> Result<()> {
                     for (i, c) in r[4..62].chunks(4).enumerate() {
                         if c.len() == 4 {
                             let f = f32::from_be_bytes([c[0], c[1], c[2], c[3]]);
-                            println!("  +{:<3} {:02x}{:02x}{:02x}{:02x}  {f}", i * 4, c[0], c[1], c[2], c[3]);
+                            println!(
+                                "  +{:<3} {:02x}{:02x}{:02x}{:02x}  {f}",
+                                i * 4,
+                                c[0],
+                                c[1],
+                                c[2],
+                                c[3]
+                            );
                         }
                     }
                 }
@@ -638,7 +650,9 @@ fn main() -> Result<()> {
             let discharge_c = discharge_c.unwrap_or_else(|| p.chemistry.default_discharge_c());
             let charge_a = p.current_at_c(charge_c);
             let discharge_a = p.current_at_c(discharge_c);
-            println!("  current {charge_a:.2} A in at {charge_c}C, {discharge_a:.2} A out at {discharge_c}C");
+            println!(
+                "  current {charge_a:.2} A in at {charge_c}C, {discharge_a:.2} A out at {discharge_c}C"
+            );
             println!();
             println!(
                 "cycler cycle --cv {:.2} --ceiling-mv {} --max-current {charge_a:.2} \\\n  --discharge-a {discharge_a:.2} --floor-mv {} --stop-current {:.2}",

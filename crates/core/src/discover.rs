@@ -61,7 +61,12 @@ impl Backend {
             .into_iter()
             .next()
             .map(|c| c.target)
-            .with_context(|| format!("nothing found for {}: plug it in or name a target", self.kind))
+            .with_context(|| {
+                format!(
+                    "nothing found for {}: plug it in or name a target",
+                    self.kind
+                )
+            })
     }
 }
 

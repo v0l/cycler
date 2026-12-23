@@ -392,8 +392,7 @@ pub fn open_pack(spec: &str) -> Result<Box<dyn Pack>> {
         .find(|b| b.kind == kind)
         .or_else(|| {
             // Older specs named the console backend after the vendor alone.
-            matches!(kind, "pylontech" | "pylontech-cli")
-                .then(|| &PACK_BACKENDS[0])
+            matches!(kind, "pylontech" | "pylontech-cli").then(|| &PACK_BACKENDS[0])
         })
         .with_context(|| {
             format!(

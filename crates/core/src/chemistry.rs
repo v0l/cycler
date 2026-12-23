@@ -386,7 +386,10 @@ mod tests {
             assert!(c.default_discharge_c() > 0.0 && c.default_discharge_c() <= 2.0);
             // Terminating has to be a small fraction of charging, or the
             // charge ends before the pack is full.
-            assert!(c.default_termination_c() < c.default_charge_c() / 2.0, "{c:?}");
+            assert!(
+                c.default_termination_c() < c.default_charge_c() / 2.0,
+                "{c:?}"
+            );
         }
     }
 

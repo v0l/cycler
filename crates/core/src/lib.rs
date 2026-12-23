@@ -2,11 +2,11 @@ pub mod agree;
 pub mod charge;
 pub mod chemistry;
 pub mod cycle;
+pub mod device;
 pub mod discharge;
 pub mod discover;
 pub mod gauge;
 pub mod interrupt;
-pub mod device;
 pub mod log;
 pub mod pack;
 

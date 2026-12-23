@@ -29,14 +29,13 @@ const MODELS: &[(&str, f64, f64, f64)] = &[
 
 fn rating(idn: &str) -> Option<Limits> {
     let idn = idn.to_ascii_uppercase();
-    MODELS
-        .iter()
-        .find(|(model, ..)| idn.contains(model))
-        .map(|&(_, max_volts, max_amps, max_watts)| Limits {
+    MODELS.iter().find(|(model, ..)| idn.contains(model)).map(
+        |&(_, max_volts, max_amps, max_watts)| Limits {
             max_volts,
             max_amps,
             max_watts,
-        })
+        },
+    )
 }
 
 pub struct OwonSpe {

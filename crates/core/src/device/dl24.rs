@@ -133,7 +133,8 @@ impl Dl24 {
     fn open_after_reset() -> Result<Self> {
         let mut dev = Self::claim()?;
         dev.init()?;
-        dev.counters().context("DL24 still mute after a USB reset")?;
+        dev.counters()
+            .context("DL24 still mute after a USB reset")?;
         dev.read_rating();
         Ok(dev)
     }
@@ -346,7 +347,10 @@ impl Discharger for Dl24 {
 
     fn set_current(&mut self, amps: f64) -> Result<()> {
         if amps > self.max_amps {
-            bail!("{amps:.2} A is over this load's {:.0} A rating", self.max_amps);
+            bail!(
+                "{amps:.2} A is over this load's {:.0} A rating",
+                self.max_amps
+            );
         }
         self.set_mode(LoadMode::Cc, amps)
     }

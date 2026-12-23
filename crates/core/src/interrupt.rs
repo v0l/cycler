@@ -4,9 +4,9 @@
 //! 3 A keeps delivering after the program is gone. Every run loop polls this
 //! flag and switches the hardware off before returning.
 
+use std::sync::Arc;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
 
 static STOP: OnceLock<Arc<AtomicBool>> = OnceLock::new();
 

@@ -3,17 +3,17 @@ mod devices;
 mod worker;
 
 use cycler_core::charge::{Config, Mode, Phase};
-use cycler_core::cycle::Plan;
 use cycler_core::chemistry::{Chemistry, PackProfile};
+use cycler_core::cycle::Plan;
+use cycler_core::device::{CHARGER_BACKENDS, LOAD_BACKENDS};
 use cycler_core::device::{LoadMode, Regulation};
 use cycler_core::discharge;
-use cycler_core::device::{CHARGER_BACKENDS, LOAD_BACKENDS};
 use cycler_core::pack::PACK_BACKENDS;
 use devices::{Choice, Remembered};
 use egui::{Color32, RichText};
 use egui_bench::prelude::{
-    card, choice, exit_note, hero, lamp, legend, note, readouts, stage_rail, theme, toggle, Channel,
-    Comb, Key,
+    Channel, Comb, Key, card, choice, exit_note, hero, lamp, legend, note, readouts, stage_rail,
+    theme, toggle,
 };
 use std::collections::VecDeque;
 use std::path::PathBuf;
@@ -195,7 +195,8 @@ impl App {
         self.remembered.profile = Some(self.profile);
         self.remembered.c_rate = Some(self.charge_c);
         self.remembered.discharge_c_rate = Some(self.discharge_c);
-        self.remembered.remember([&self.pack_pick, &self.charger_pick, &self.load_pick]);
+        self.remembered
+            .remember([&self.pack_pick, &self.charger_pick, &self.load_pick]);
         // Wait for the old worker to release the ports before opening them
         // again, or the two sessions fight over the same serial device.
         if let Some(s) = self.session.take() {
@@ -588,9 +589,8 @@ impl eframe::App for App {
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = root.ctx().clone();
         self.drain();
-        let scanning = self.pack_pick.scanning()
-            || self.charger_pick.scanning()
-            || self.load_pick.scanning();
+        let scanning =
+            self.pack_pick.scanning() || self.charger_pick.scanning() || self.load_pick.scanning();
         ctx.request_repaint_after(if scanning {
             Duration::from_millis(100)
         } else {
@@ -613,8 +613,7 @@ impl eframe::App for App {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if let Some(e) = &self.error {
                             ui.label(RichText::new(e).size(11.5).color(theme::FAULT));
-                        } else if let Some(s) =
-                            self.last.as_ref().and_then(|u| u.snapshot.as_ref())
+                        } else if let Some(s) = self.last.as_ref().and_then(|u| u.snapshot.as_ref())
                             && s.has_cells()
                         {
                             let (lo, hi) = (s.low_mv(), s.high_mv());
@@ -623,7 +622,11 @@ impl eframe::App for App {
                             } else {
                                 theme::TRACE
                             };
-                            ui.label(RichText::new(format!("{hi} mV")).font(theme::figure(13.0)).color(tint));
+                            ui.label(
+                                RichText::new(format!("{hi} mV"))
+                                    .font(theme::figure(13.0))
+                                    .color(tint),
+                            );
                             ui.label(legend("highest cell"));
                             ui.add_space(10.0);
                             ui.label(
@@ -769,7 +772,11 @@ impl App {
             ui,
             rail,
             |ui| {
-                ui.label(RichText::new(name).font(theme::legend_font(12.5)).color(theme::VALUE));
+                ui.label(
+                    RichText::new(name)
+                        .font(theme::legend_font(12.5))
+                        .color(theme::VALUE),
+                );
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let alarms = snapshot.as_ref().map(|s| s.alarms.len()).unwrap_or(0);
                     if alarms > 0 {
@@ -779,7 +786,12 @@ impl App {
                         .as_ref()
                         .map(|s| s.state_label())
                         .unwrap_or("offline");
-                    lamp(ui, state, state == "charging" || state == "discharging", false);
+                    lamp(
+                        ui,
+                        state,
+                        state == "charging" || state == "discharging",
+                        false,
+                    );
                 });
             },
             |ui| match &snapshot {
@@ -843,7 +855,11 @@ impl App {
                     );
                     let mut forget = false;
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
-                        if learned.is_some() && ui.add(Key::new("forget capacity").outline(theme::VALUE)).clicked() {
+                        if learned.is_some()
+                            && ui
+                                .add(Key::new("forget capacity").outline(theme::VALUE))
+                                .clicked()
+                        {
                             forget = true;
                         }
                     });
@@ -1131,9 +1147,13 @@ impl App {
                         theme::READOUT,
                     );
                     ui.label(
-                        RichText::new(last.as_ref().map(|u| u.load_name.clone()).unwrap_or_default())
-                            .size(10.5)
-                            .color(theme::LEGEND),
+                        RichText::new(
+                            last.as_ref()
+                                .map(|u| u.load_name.clone())
+                                .unwrap_or_default(),
+                        )
+                        .size(10.5)
+                        .color(theme::LEGEND),
                     );
                 }
                 Some(l) => {
@@ -1159,7 +1179,11 @@ impl App {
                             (
                                 "in",
                                 format!("{:.3} V", l.volts),
-                                if wrong_battery { theme::FAULT } else { theme::TRACE },
+                                if wrong_battery {
+                                    theme::FAULT
+                                } else {
+                                    theme::TRACE
+                                },
                             ),
                             ("draw", format!("{:.3} A", l.amps), theme::TRACE),
                             ("power", format!("{:.2} W", l.watts), theme::TRACE),
@@ -1194,7 +1218,11 @@ impl App {
                                 (
                                     "holding",
                                     held,
-                                    if disagrees { theme::FAULT } else { theme::TRACE },
+                                    if disagrees {
+                                        theme::FAULT
+                                    } else {
+                                        theme::TRACE
+                                    },
                                 ),
                             ],
                         );
@@ -1224,9 +1252,13 @@ impl App {
                         );
                     }
                     ui.label(
-                        RichText::new(last.as_ref().map(|u| u.load_name.clone()).unwrap_or_default())
-                            .size(10.5)
-                            .color(theme::LEGEND),
+                        RichText::new(
+                            last.as_ref()
+                                .map(|u| u.load_name.clone())
+                                .unwrap_or_default(),
+                        )
+                        .size(10.5)
+                        .color(theme::LEGEND),
                     );
                 }
                 None => {
@@ -1517,9 +1549,8 @@ impl App {
         let mut reconnect = false;
         let mut rescan = false;
         let mut header_rescan = false;
-        let scanning_any = self.pack_pick.scanning()
-            || self.charger_pick.scanning()
-            || self.load_pick.scanning();
+        let scanning_any =
+            self.pack_pick.scanning() || self.charger_pick.scanning() || self.load_pick.scanning();
         card(
             ui,
             None,
@@ -1600,8 +1631,16 @@ impl App {
                 // default target.
                 let busy = scanning_any;
                 let pending = self.pending_connect();
-                let tint = if pending { theme::READOUT } else { theme::VALUE };
-                let look = if pending { Key::new("connect").solid(tint) } else { Key::new("connect").outline(tint) };
+                let tint = if pending {
+                    theme::READOUT
+                } else {
+                    theme::VALUE
+                };
+                let look = if pending {
+                    Key::new("connect").solid(tint)
+                } else {
+                    Key::new("connect").outline(tint)
+                };
                 if ui.add(look.enabled(!busy)).clicked() {
                     reconnect = true;
                 }
@@ -1637,7 +1676,10 @@ impl App {
         let capacity = self.capacity_ah();
         let snapshot = self.last.as_ref().and_then(|u| u.snapshot.clone());
         let from_bms = snapshot.as_ref().map(|s| s.has_cells()).unwrap_or(false);
-        let rated_ah = snapshot.as_ref().and_then(|s| s.rated_ah).filter(|a| *a > 0.0);
+        let rated_ah = snapshot
+            .as_ref()
+            .and_then(|s| s.rated_ah)
+            .filter(|a| *a > 0.0);
         card(
             ui,
             None,
@@ -1655,7 +1697,9 @@ impl App {
                     ui,
                     "chemistry",
                     &mut self.profile.chemistry,
-                    Chemistry::ALL.into_iter().map(|c| (c, c.label().to_string())),
+                    Chemistry::ALL
+                        .into_iter()
+                        .map(|c| (c, c.label().to_string())),
                 );
                 // A rate typed for one chemistry means nothing for the next:
                 // C/5 is gentle on lithium and abuse on lead-acid.
@@ -1683,7 +1727,14 @@ impl App {
                         let mut parallel = self.profile.parallel as f64;
                         field(ui, "parallel", &mut parallel, 1.0..=32.0, 1.0, 0);
                         self.profile.parallel = parallel as u16;
-                        field(ui, "cell Ah", &mut self.profile.cell_ah, 0.5..=1000.0, 1.0, 1);
+                        field(
+                            ui,
+                            "cell Ah",
+                            &mut self.profile.cell_ah,
+                            0.5..=1000.0,
+                            1.0,
+                            1,
+                        );
                     }
                 } else {
                     let mut series = self.profile.series as f64;
@@ -1692,10 +1743,24 @@ impl App {
                     let mut parallel = self.profile.parallel as f64;
                     field(ui, "parallel", &mut parallel, 1.0..=32.0, 1.0, 0);
                     self.profile.parallel = parallel as u16;
-                    field(ui, "cell Ah", &mut self.profile.cell_ah, 0.5..=1000.0, 1.0, 1);
+                    field(
+                        ui,
+                        "cell Ah",
+                        &mut self.profile.cell_ah,
+                        0.5..=1000.0,
+                        1.0,
+                        1,
+                    );
                 }
                 field(ui, "charge C", &mut self.charge_c, 0.01..=3.0, 0.05, 2);
-                field(ui, "discharge C", &mut self.discharge_c, 0.01..=3.0, 0.05, 2);
+                field(
+                    ui,
+                    "discharge C",
+                    &mut self.discharge_c,
+                    0.01..=3.0,
+                    0.05,
+                    2,
+                );
                 if self.profile.chemistry == Chemistry::LeadAcid {
                     note(
                         ui,
@@ -1716,7 +1781,10 @@ impl App {
                     ),
                     theme::LEGEND,
                 );
-                if ui.add(Key::new("apply to limits").outline(theme::READOUT)).clicked() {
+                if ui
+                    .add(Key::new("apply to limits").outline(theme::READOUT))
+                    .clicked()
+                {
                     apply = true;
                 }
             },
@@ -1823,14 +1891,23 @@ impl App {
                         self.ceiling_mv = ceiling as u16;
                     });
                 }
-                soc_stop(ui, "stop at soc", &mut self.charge_to_soc, &mut self.target_soc);
+                soc_stop(
+                    ui,
+                    "stop at soc",
+                    &mut self.charge_to_soc,
+                    &mut self.target_soc,
+                );
                 if toggle(ui, "stop on bms alarm", self.stop_on_alarm).clicked() {
                     self.stop_on_alarm = !self.stop_on_alarm;
                 }
                 if self.stop_on_alarm {
                     ui.horizontal(|ui| {
                         ui.label(legend("except"));
-                        egui_bench::form::field(ui, &mut self.alarm_ignore_list, "balanc, charging");
+                        egui_bench::form::field(
+                            ui,
+                            &mut self.alarm_ignore_list,
+                            "balanc, charging",
+                        );
                     });
                 } else {
                     note(
@@ -1891,7 +1968,11 @@ impl App {
                 }
                 ui.horizontal(|ui| {
                     if ui
-                        .add(Key::new("charge").solid(theme::READOUT).enabled(!pending && busy.is_none()))
+                        .add(
+                            Key::new("charge")
+                                .solid(theme::READOUT)
+                                .enabled(!pending && busy.is_none()),
+                        )
                         .clicked()
                     {
                         self.send(Command::Start(self.plan(false)));
@@ -1939,7 +2020,9 @@ impl App {
                         format!(
                             "{} cannot be driven from here: switch it by hand and watch \
                              the battery card.",
-                            last.as_ref().map(|u| u.load_name.clone()).unwrap_or_default()
+                            last.as_ref()
+                                .map(|u| u.load_name.clone())
+                                .unwrap_or_default()
                         ),
                         theme::LEGEND,
                     );
@@ -1961,7 +2044,9 @@ impl App {
                         ui,
                         "load_mode",
                         &mut picked,
-                        modes.into_iter().map(|m| (m, format!("{} ({})", m.label(), m.unit()))),
+                        modes
+                            .into_iter()
+                            .map(|m| (m, format!("{} ({})", m.label(), m.unit()))),
                     );
                 });
                 if picked != self.discharge_mode {
@@ -2018,7 +2103,11 @@ impl App {
                 }
                 ui.horizontal(|ui| {
                     if ui
-                        .add(Key::new("discharge").solid(theme::READOUT).enabled(!pending && busy.is_none()))
+                        .add(
+                            Key::new("discharge")
+                                .solid(theme::READOUT)
+                                .enabled(!pending && busy.is_none()),
+                        )
                         .clicked()
                     {
                         self.send(Command::Start(Plan::discharge(self.discharge_config())));
@@ -2099,7 +2188,11 @@ impl App {
                     note(ui, format!("{what}: stop it to run a test."), theme::LEGEND);
                 }
                 if ui
-                    .add(Key::new("run capacity test").solid(theme::READOUT).enabled(busy.is_none()))
+                    .add(
+                        Key::new("run capacity test")
+                            .solid(theme::READOUT)
+                            .enabled(busy.is_none()),
+                    )
                     .clicked()
                 {
                     self.send(Command::Start(self.plan(true)));

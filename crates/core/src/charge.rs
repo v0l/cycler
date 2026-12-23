@@ -433,9 +433,16 @@ impl Controller {
             self.set_v = self.limit_v;
             self.tail_since = None;
             self.note = if blind {
-                format!("over {:.2} V, paused, setpoint now {:.2} V", self.set_v + c.v_hard_margin, self.limit_v)
+                format!(
+                    "over {:.2} V, paused, setpoint now {:.2} V",
+                    self.set_v + c.v_hard_margin,
+                    self.limit_v
+                )
             } else {
-                format!("hard limit {hi} mV, paused, setpoint now {:.2} V", self.limit_v)
+                format!(
+                    "hard limit {hi} mV, paused, setpoint now {:.2} V",
+                    self.limit_v
+                )
             };
             return self.phase;
         }
@@ -963,7 +970,11 @@ mod tests {
         s.soc = 100;
         s.soc_estimated = true;
         c.step(&s, t);
-        assert_eq!(c.phase, Phase::Absorb, "a voltage guess cannot end a charge");
+        assert_eq!(
+            c.phase,
+            Phase::Absorb,
+            "a voltage guess cannot end a charge"
+        );
     }
 
     #[test]
@@ -1178,10 +1189,7 @@ mod tests {
         let s = snap(&cells_at(3300, 15), 0.0);
         c.step(&s, t);
         assert!(c.output_on);
-        assert_eq!(
-            c.step(&s, t + 2 * MINUTE),
-            Phase::Done(Reason::NoCurrent)
-        );
+        assert_eq!(c.step(&s, t + 2 * MINUTE), Phase::Done(Reason::NoCurrent));
         assert!(!c.output_on);
     }
 

@@ -96,7 +96,10 @@ mod tests {
     #[test]
     fn instruments_that_agree_say_nothing() {
         assert_eq!(
-            check(51.2, &[inst("charger", 51.4, true), inst("load", 51.0, false)]),
+            check(
+                51.2,
+                &[inst("charger", 51.4, true), inst("load", 51.0, false)]
+            ),
             None
         );
     }
