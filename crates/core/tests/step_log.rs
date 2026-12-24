@@ -116,6 +116,17 @@ fn a_run_leaves_its_steps_and_a_panic_in_the_log() {
     left.step_sample(&reading(), None, Instant::now());
     drop(left);
     let _ = std::thread::spawn(|| panic!("canary panic")).join();
+    log::debug!("before the level change");
+    logging::set_level("debug").unwrap();
+    let asked = Instant::now();
+    while !log::log_enabled!(target: "cycler_core", log::Level::Debug) {
+        assert!(
+            asked.elapsed() < Duration::from_secs(10),
+            "level not applied"
+        );
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    log::debug!(target: "cycler_core", "after the level change");
     log.flush();
 
     let text = std::fs::read_to_string(logging::log_file().unwrap()).unwrap();
@@ -143,5 +154,7 @@ fn a_run_leaves_its_steps_and_a_panic_in_the_log() {
     find(&text, &["step end: charge Standard", "SocTarget"]);
     find(&text, &["step end: cycle 1 step 1 discharge", "abandoned"]);
     find(&text, &["canary panic"]);
+    find(&text, &["after the level change"]);
+    assert!(!text.contains("before the level change"));
     std::fs::remove_dir_all(&dir).unwrap();
 }
