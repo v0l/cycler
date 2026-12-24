@@ -1,9 +1,11 @@
+use crate::pack::Snapshot;
 use anyhow::{Context, Result};
 use flexi_logger::{
     Cleanup, Criterion, Duplicate, FileSpec, LogSpecification, Logger, LoggerHandle, Naming,
     detailed_format,
 };
 use std::path::PathBuf;
+use std::time::Instant;
 
 pub const LEVEL_ENV: &str = "CYCLER_LOG_LEVEL";
 pub const DIR_ENV: &str = "CYCLER_DATA_DIR";
@@ -87,5 +89,77 @@ pub fn init(version: &str) -> Result<LoggerHandle> {
     );
     log::info!("log {}", log_file()?.display());
     log::info!("args {:?}", std::env::args().skip(1).collect::<Vec<_>>());
+    for (key, value) in std::env::vars_os() {
+        let key = key.to_string_lossy();
+        if ["CYCLER_", "BMS_", "DL24_", "OWON_"]
+            .iter()
+            .any(|p| key.starts_with(p))
+        {
+            log::info!("env {key}={}", value.to_string_lossy());
+        }
+    }
     Ok(handle)
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum Deciding {
+    Highest,
+    Lowest,
+    Both,
+}
+
+pub struct StepLog {
+    what: String,
+    deciding: Deciding,
+    started: Instant,
+    cells: String,
+    open: bool,
+}
+
+impl StepLog {
+    pub fn start(what: String, deciding: Deciding, now: Instant) -> Self {
+        log::info!("step start: {what}");
+        Self {
+            what,
+            deciding,
+            started: now,
+            cells: "no reading".into(),
+            open: true,
+        }
+    }
+
+    pub fn observe(&mut self, s: &Snapshot) {
+        let high = || format!("highest cell {} at {} mV", s.high_cell(), s.high_mv());
+        let low = || format!("lowest cell {} at {} mV", s.low_cell(), s.low_mv());
+        self.cells = if !s.has_cells() {
+            format!("pack {:.2} V", s.pack_v)
+        } else {
+            match self.deciding {
+                Deciding::Highest => high(),
+                Deciding::Lowest => low(),
+                Deciding::Both => format!("{}, {}", high(), low()),
+            }
+        };
+    }
+
+    pub fn end(&mut self, why: &str, amp_hours: Option<f64>, now: Instant) {
+        if !std::mem::take(&mut self.open) {
+            return;
+        }
+        let ah = amp_hours
+            .map(|ah| format!(", {ah:.3} Ah"))
+            .unwrap_or_default();
+        log::info!(
+            "step end: {} after {:.1} s: {why}, {}{ah}",
+            self.what,
+            now.saturating_duration_since(self.started).as_secs_f64(),
+            self.cells
+        );
+    }
+}
+
+impl Drop for StepLog {
+    fn drop(&mut self) {
+        self.end("abandoned", None, Instant::now());
+    }
 }

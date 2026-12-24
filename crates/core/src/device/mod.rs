@@ -5,6 +5,7 @@ pub mod passive;
 pub mod scpi;
 
 use anyhow::{Context, Result, bail};
+use std::time::Instant;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Sample {
@@ -209,7 +210,28 @@ pub const LOAD_BACKENDS: &[Backend] = &[
     },
 ];
 
+fn read_device(role: &str, spec: &str, started: Instant, opened: Result<(String, Limits)>) {
+    let took = started.elapsed().as_secs_f64();
+    match opened {
+        Ok((name, limits)) => {
+            log::info!("{role} {spec:?}: {name}, {limits:?}, opened in {took:.1} s")
+        }
+        Err(e) => log::warn!("{role} {spec:?} failed after {took:.1} s: {e:#}"),
+    }
+}
+
 pub fn open_charger(spec: &str) -> Result<Box<dyn Charger>> {
+    let started = Instant::now();
+    let opened = connect_charger(spec);
+    let seen = match &opened {
+        Ok(c) => Ok((c.name(), c.limits())),
+        Err(e) => Err(anyhow::anyhow!("{e:#}")),
+    };
+    read_device("charger", spec, started, seen);
+    opened
+}
+
+fn connect_charger(spec: &str) -> Result<Box<dyn Charger>> {
     let (kind, target) = split(spec);
     match kind {
         "owon" | "spe" => {
@@ -228,6 +250,17 @@ pub fn open_charger(spec: &str) -> Result<Box<dyn Charger>> {
 }
 
 pub fn open_discharger(spec: &str) -> Result<Box<dyn Discharger>> {
+    let started = Instant::now();
+    let opened = connect_discharger(spec);
+    let seen = match &opened {
+        Ok(l) => Ok((l.name(), l.limits())),
+        Err(e) => Err(anyhow::anyhow!("{e:#}")),
+    };
+    read_device("load", spec, started, seen);
+    opened
+}
+
+fn connect_discharger(spec: &str) -> Result<Box<dyn Discharger>> {
     let (kind, target) = split(spec);
     match kind {
         "dl24" | "atorch" => Ok(Box::new(dl24::Dl24::open(target)?)),

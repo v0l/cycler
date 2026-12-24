@@ -286,7 +286,7 @@ fn run_plan(
                     },
                 )
             {
-                eprintln!("log write: {e:#}");
+                log::error!("csv log write: {e:#}");
             }
         },
     )
@@ -356,7 +356,10 @@ fn run(cli: Cli) -> Result<()> {
             println!("limits: {:?}", dev.limits());
             match dev.measure() {
                 Ok(s) => println!("{:.3} V  {:.3} A", s.volts, s.amps),
-                Err(e) => println!("measure: {e}"),
+                Err(e) => {
+                    log::error!("measure: {e:#}");
+                    println!("measure: {e:#}");
+                }
             }
         }
         Cmd::Charge {
@@ -421,7 +424,7 @@ fn run(cli: Cli) -> Result<()> {
                         },
                     )
                 {
-                    eprintln!("log write: {e:#}");
+                    log::error!("csv log write: {e:#}");
                 }
                 println!(
                     "{:.3} V {:+.2} A soc {}{:>3}% cells {}-{} spread {:>3} mV (hi c{}) {:.1} C | set {:.2} A {} [{}]",
@@ -737,7 +740,10 @@ fn run(cli: Cli) -> Result<()> {
                         c.mosfet_temp_c,
                         if c.load_on { "ON" } else { "off" }
                     ),
-                    Err(e) => println!("{e}"),
+                    Err(e) => {
+                        log::error!("read counters: {e:#}");
+                        println!("{e:#}");
+                    }
                 }
                 std::thread::sleep(Duration::from_secs(1));
             }

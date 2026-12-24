@@ -2,6 +2,7 @@ use crate::charge;
 use crate::device::{LoadMode, LoadState};
 use crate::discharge;
 use crate::gauge::Anchor;
+use crate::logging::{Deciding, StepLog};
 use crate::pack::Snapshot;
 use std::time::{Duration, Instant};
 
@@ -157,6 +158,7 @@ pub struct Runner {
     step: usize,
     active: Option<Active>,
     step_started: Option<Instant>,
+    step_log: Option<StepLog>,
     pub results: Vec<StepResult>,
     pub note: String,
     done: bool,
@@ -166,6 +168,7 @@ pub struct Runner {
 
 impl Runner {
     pub fn new(plan: Plan) -> Self {
+        log::info!("plan: {plan:?}");
         Self {
             plan,
             manual_load: false,
@@ -173,6 +176,7 @@ impl Runner {
             step: 0,
             active: None,
             step_started: None,
+            step_log: None,
             results: Vec::new(),
             note: "starting".into(),
             done: false,
@@ -248,7 +252,14 @@ impl Runner {
 
     /// Retune the running charge and every charge still to come, so a change
     /// made during cycle two is still there in cycle three.
+    pub fn abort(&mut self, why: &str) {
+        if let Some(mut l) = self.step_log.take() {
+            l.end(why, None, Instant::now());
+        }
+    }
+
     pub fn retune_charge(&mut self, t: &charge::Tuning) {
+        log::info!("retune: {t:?}");
         for step in self.plan.steps.iter_mut() {
             if let Step::Charge(c) = step {
                 t.apply(c);
@@ -262,6 +273,7 @@ impl Runner {
     /// The same for a discharge: the step that is running and every one still
     /// to come, so a change made during cycle two survives into cycle three.
     pub fn retune_discharge(&mut self, t: &discharge::Tuning) {
+        log::info!("retune: {t:?}");
         for step in self.plan.steps.iter_mut() {
             if let Step::Discharge(d) = step {
                 t.apply(d);
@@ -282,6 +294,20 @@ impl Runner {
         };
         if self.active.is_none() {
             self.step_started = Some(now);
+            self.step_log = Some(StepLog::start(
+                format!(
+                    "cycle {} step {} {}",
+                    self.cycle + 1,
+                    self.step + 1,
+                    step.label()
+                ),
+                match step {
+                    Step::Charge(_) => Deciding::Highest,
+                    Step::Rest(_) => Deciding::Both,
+                    Step::Discharge(_) => Deciding::Lowest,
+                },
+                now,
+            ));
             self.active = Some(match &step {
                 Step::Charge(c) => Active::Charge(charge::Controller::new(c.clone())),
                 Step::Rest(d) => Active::Rest { until: now + *d },
@@ -342,7 +368,14 @@ impl Runner {
             }
         }
 
+        if let Some(l) = self.step_log.as_mut() {
+            l.observe(s);
+        }
+
         if let Some((outcome, amp_hours)) = finished {
+            if let Some(mut l) = self.step_log.take() {
+                l.end(&format!("{outcome} ({})", self.note), amp_hours, now);
+            }
             self.results.push(StepResult {
                 cycle: self.cycle + 1,
                 step: self.step + 1,
@@ -411,7 +444,8 @@ pub fn run(
     loop {
         if crate::interrupt::requested() {
             stop_all(&mut charger, &mut load);
-            eprintln!("interrupted: output off");
+            log::warn!("interrupted: output off");
+            runner.abort("interrupted");
             return Ok(runner.results);
         }
         if blind {
@@ -435,9 +469,10 @@ pub fn run(
             }
             Err(e) => {
                 fails += 1;
-                eprintln!("BMS read failed ({fails}): {e:#}");
+                log::error!("BMS read failed ({fails}): {e:#}");
                 if fails >= 2 {
                     stop_all(&mut charger, &mut load);
+                    runner.abort("lost BMS telemetry");
                     anyhow::bail!("lost BMS telemetry");
                 }
                 std::thread::sleep(interval);

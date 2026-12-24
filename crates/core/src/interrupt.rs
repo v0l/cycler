@@ -25,7 +25,7 @@ pub fn install() {
     INSTALLED.get_or_init(|| {
         for &sig in SIGNALS {
             if let Err(e) = signal_hook::flag::register(sig, flag.clone()) {
-                eprintln!("signal {sig}: {e}");
+                log::error!("signal {sig}: {e}");
             }
         }
     });

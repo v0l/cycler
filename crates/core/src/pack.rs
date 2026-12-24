@@ -384,6 +384,17 @@ fn address() -> u8 {
 }
 
 pub fn open_pack(spec: &str) -> Result<Box<dyn Pack>> {
+    let started = Instant::now();
+    let opened = connect_pack(spec);
+    let took = started.elapsed().as_secs_f64();
+    match &opened {
+        Ok(p) => log::info!("battery {spec:?}: {}, opened in {took:.1} s", p.name()),
+        Err(e) => log::warn!("battery {spec:?} failed after {took:.1} s: {e:#}"),
+    }
+    opened
+}
+
+fn connect_pack(spec: &str) -> Result<Box<dyn Pack>> {
     use battery_control::backends;
 
     let (kind, target) = spec.split_once(':').unwrap_or((spec, ""));

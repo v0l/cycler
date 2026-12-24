@@ -9,6 +9,7 @@
 
 use crate::chemistry::{Chemistry, PackProfile};
 use crate::device::Charger;
+use crate::logging::{Deciding, StepLog};
 use crate::pack::{Pack, Snapshot};
 use anyhow::{Result, bail};
 use std::time::{Duration, Instant};
@@ -741,12 +742,18 @@ pub fn run(
     if cfg.i_term <= 0.0 || cfg.i_term >= cfg.i_max {
         bail!("the termination current must be above zero and below the charge current");
     }
+    log::info!("charge settings: {cfg:?}");
+    let mut step = StepLog::start(
+        format!("charge {:?}", cfg.mode),
+        Deciding::Highest,
+        Instant::now(),
+    );
     let mut ctl = Controller::new(cfg.clone());
     charger.stop()?;
     let (v_lim, a_lim) = cfg.hardware_limits();
     match charger.arm(v_lim, a_lim) {
-        Ok(true) => println!("supply limited to {v_lim:.2} V {a_lim:.2} A in hardware"),
-        Ok(false) => eprintln!("warning: this supply has no hardware limits to arm"),
+        Ok(true) => log::info!("supply limited to {v_lim:.2} V {a_lim:.2} A in hardware"),
+        Ok(false) => log::warn!("this supply has no hardware limits to arm"),
         Err(e) => bail!("could not arm the supply limits: {e:#}"),
     }
     charger.set(ctl.set_v, ctl.set_a)?;
@@ -754,6 +761,7 @@ pub fn run(
     loop {
         if crate::interrupt::requested() {
             charger.stop()?;
+            step.end("Interrupted", None, Instant::now());
             return Ok(Reason::Interrupted);
         }
         match pack.read() {
@@ -774,16 +782,19 @@ pub fn run(
                 } else if was_on || ctl.finished().is_some() {
                     charger.stop()?;
                 }
+                step.observe(&s);
                 on_sample(&s, &ctl);
                 if let Some(reason) = ctl.finished() {
                     charger.stop()?;
+                    step.end(&format!("{reason:?} ({})", ctl.note), None, Instant::now());
                     return Ok(reason);
                 }
             }
             Err(e) => {
-                eprintln!("BMS read failed: {e}");
+                log::error!("BMS read failed: {e:#}");
                 if ctl.on_read_failure() {
                     charger.stop()?;
+                    step.end("LostTelemetry", None, Instant::now());
                     return Ok(Reason::LostTelemetry);
                 }
             }

@@ -355,6 +355,12 @@ fn stop_all(d: &mut Devices) {
     }
 }
 
+fn abort(runner: &mut Option<Runner>, why: &str) {
+    if let Some(mut r) = runner.take() {
+        r.abort(why);
+    }
+}
+
 fn run(
     pack_spec: String,
     charger_spec: String,
@@ -420,6 +426,7 @@ fn run(
                             }
                             Err(e) => {
                                 refused = Some(format!("could not arm the supply: {e:#}"));
+                                log::error!("could not arm the supply: {e:#}");
                                 continue;
                             }
                         }
@@ -435,6 +442,7 @@ fn run(
                     runner = Some(r);
                 }
                 Ok(Command::SetProfile(p)) => {
+                    log::info!("battery settings: {p:?}");
                     if let Some(pack) = dev.pack.as_mut() {
                         pack.set_profile(p);
                     }
@@ -460,10 +468,11 @@ fn run(
                 Ok(Command::Stop) => {
                     stop_all(&mut dev);
                     demand = Demand::default();
-                    runner = None;
+                    abort(&mut runner, "stopped by the user");
                 }
                 Ok(Command::Quit) | Err(RecvTimeoutError::Disconnected) => {
                     stop_all(&mut dev);
+                    abort(&mut runner, "session closed");
                     return;
                 }
                 Err(RecvTimeoutError::Timeout) => {
@@ -477,6 +486,7 @@ fn run(
 
         if cycler_core::interrupt::requested() {
             stop_all(&mut dev);
+            abort(&mut runner, "interrupted");
             return;
         }
         let load_state = dev.load.as_mut().and_then(|l| l.state().ok());
@@ -608,7 +618,7 @@ fn run(
                     if runner.is_some() {
                         stop_all(&mut dev);
                         demand = Demand::default();
-                        runner = None;
+                        abort(&mut runner, &message);
                         update.running = false;
                         update.note = format!("stopped: {message}");
                         disagreeing = 0;
@@ -631,7 +641,7 @@ fn run(
                         update.error = Some(e.clone());
                         update.note = format!("stopped: {e}");
                         update.running = false;
-                        runner = None;
+                        abort(&mut runner, &e);
                         update.snapshot = Some(s);
                         let _ = up_tx.send(update);
                         continue;
@@ -660,7 +670,7 @@ fn run(
                 if fails >= 2 && runner.is_some() {
                     stop_all(&mut dev);
                     demand = Demand::default();
-                    runner = None;
+                    abort(&mut runner, "lost BMS telemetry");
                     update.running = false;
                     update.note = "stopped: lost BMS telemetry".into();
                 }
@@ -679,7 +689,7 @@ fn run(
                 },
             )
         {
-            eprintln!("log write: {e:#}");
+            log::error!("csv log write: {e:#}");
         }
 
         if up_tx.send(update).is_err() {

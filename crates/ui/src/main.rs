@@ -203,6 +203,7 @@ impl App {
             s.close();
         }
         let Some(pack) = self.pack_pick.spec() else {
+            log::error!("no battery selected");
             self.error = Some("no battery selected".into());
             return;
         };
@@ -530,6 +531,11 @@ impl App {
                 }
                 v.done = true;
                 self.ended = Some(v);
+            }
+            if u.error != self.error
+                && let Some(e) = &u.error
+            {
+                log::error!("{e}");
             }
             self.error = u.error.clone();
             if let Some(ah) = u.learned_ah.filter(|ah| *ah > 0.0)

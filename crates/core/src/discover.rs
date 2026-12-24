@@ -157,7 +157,7 @@ fn ble_candidates() -> Vec<Candidate> {
             })
             .collect(),
         Err(e) => {
-            eprintln!("ble scan: {e}");
+            log::warn!("ble scan: {e:#}");
             Vec::new()
         }
     }
