@@ -2453,8 +2453,12 @@ fn stop_hardware_on_signal() {
 }
 
 fn main() -> eframe::Result<()> {
+    let _log = cycler_core::logging::init(env!("CARGO_PKG_VERSION"))
+        .inspect_err(|e| eprintln!("no log: {e:#}"))
+        .ok();
     let demo = std::env::args().any(|a| a == "--demo");
     let log = std::env::var_os("CYCLER_LOG").map(PathBuf::from);
+    log::info!("demo {demo}, csv log {log:?}");
     stop_hardware_on_signal();
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
@@ -2474,4 +2478,5 @@ fn main() -> eframe::Result<()> {
             Ok(Box::new(if demo { App::demo() } else { App::new(log) }))
         }),
     )
+    .inspect_err(|e| log::error!("window: {e}"))
 }

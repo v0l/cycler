@@ -8,6 +8,7 @@ pub mod discover;
 pub mod gauge;
 pub mod interrupt;
 pub mod log;
+pub mod logging;
 pub mod pack;
 
 pub use agree::{Instrument, Mismatch};

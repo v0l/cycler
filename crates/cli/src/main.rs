@@ -324,11 +324,29 @@ fn report(results: &[cycler_core::cycle::StepResult]) {
     }
 }
 
-fn main() -> Result<()> {
+fn main() -> std::process::ExitCode {
+    let cli = Cli::parse();
+    let _log = match cycler_core::logging::init(env!("CARGO_PKG_VERSION")) {
+        Ok(handle) => handle,
+        Err(e) => {
+            eprintln!("no log: {e:#}");
+            return std::process::ExitCode::FAILURE;
+        }
+    };
+    match run(cli) {
+        Ok(()) => std::process::ExitCode::SUCCESS,
+        Err(e) => {
+            log::error!("{e:#}");
+            std::process::ExitCode::FAILURE
+        }
+    }
+}
+
+fn run(cli: Cli) -> Result<()> {
     // Before any device is opened: a Ctrl-C between opening a supply and
     // reaching the run loop must still leave the output off.
     cycler_core::interrupt::install();
-    match Cli::parse().cmd {
+    match cli.cmd {
         Cmd::Probe { spec } => {
             let mut dev: Box<dyn Device> = match device::open_charger(&spec) {
                 Ok(c) => c as Box<dyn Device>,

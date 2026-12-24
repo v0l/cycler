@@ -10,6 +10,11 @@ anyhow.workspace = true
 battery_control.workspace = true
 chrono.workspace = true
 clap.workspace = true
+dirs = "7.0.0"
+flexi_logger = { version = "0.32.1", features = ["specfile"] }
+git-version = "0.3.9"
+log = "0.4.35"
+log-panics = { version = "2.1.0", features = ["with-backtrace"] }
 nusb.workspace = true
 serde.workspace = true
 serialport.workspace = true
