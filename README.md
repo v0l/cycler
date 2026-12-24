@@ -107,7 +107,14 @@ cycler cycle --cycles 2 --max-current 3 --discharge-a 3 --log test.csv
 
 # GUI
 CYCLER_LOG=run.csv cycler-ui
+
+# What happened: every step, why it ended and on which cell
+cycler log -f
 ```
+
+Both programs write a rotating log in the data directory (`cycler log --path`,
+on Linux `~/.local/share/cycler`). Set the level with `CYCLER_LOG_LEVEL`, or
+`cycler log --level debug` to change it on a run already going.
 
 Specs are `kind:target`, and the target may be omitted to take the first
 device found: `--pack pylontech-console:/dev/ttyUSB2`, `--load oel:`, or
@@ -227,7 +234,8 @@ Layout:
   never blocks on a serial port, and the chart is drawn directly rather than
   through a plotting crate.
 
-Environment overrides: `CYCLER_LOG` (GUI log path), `BLE_SCAN_SECS`,
+Environment overrides: `CYCLER_LOG` (GUI CSV path), `CYCLER_LOG_LEVEL`,
+`CYCLER_DATA_DIR`, `BLE_SCAN_SECS`,
 `BMS_BAUD`, `BMS_ADDRESS`, `OWON_LOAD_BAUD`, and
 `DL24_MAX_V` / `DL24_MAX_A` / `DL24_MAX_W`, since the DL24 reports its ratings
 in an undocumented field and the mapping is inferred from one device.

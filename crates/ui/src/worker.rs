@@ -426,7 +426,6 @@ fn run(
                             }
                             Err(e) => {
                                 refused = Some(format!("could not arm the supply: {e:#}"));
-                                log::error!("could not arm the supply: {e:#}");
                                 continue;
                             }
                         }

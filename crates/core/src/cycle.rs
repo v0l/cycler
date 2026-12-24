@@ -371,6 +371,14 @@ impl Runner {
         if let Some(l) = self.step_log.as_mut() {
             l.observe(s);
         }
+        log::debug!(
+            "{:.3} V {:+.2} A, cells {}-{} mV, {}",
+            s.pack_v,
+            s.current_a,
+            s.low_mv(),
+            s.high_mv(),
+            self.note
+        );
 
         if let Some((outcome, amp_hours)) = finished {
             if let Some(mut l) = self.step_log.take() {

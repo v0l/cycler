@@ -1,7 +1,8 @@
-use anyhow::Result;
+use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use cycler_core::device::{self, Device, open_discharger};
 use cycler_core::{charge, pack};
+use std::io::{Read, Seek, Write};
 use std::time::Duration;
 
 #[derive(Parser)]
@@ -54,6 +55,22 @@ impl From<ModeArg> for cycler_core::device::LoadMode {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Show the log file, or set how much it records.
+    Log {
+        /// Lines to show from the end.
+        #[arg(short = 'n', long, default_value_t = 100)]
+        lines: usize,
+        /// Keep printing what is added.
+        #[arg(short, long)]
+        follow: bool,
+        /// Print where the log file is.
+        #[arg(long)]
+        path: bool,
+        /// Set the level, also for a run already going: error, warn, info,
+        /// debug or trace. CYCLER_LOG_LEVEL overrides it.
+        #[arg(long)]
+        level: Option<String>,
+    },
     /// Identify a charger or load and print one measurement.
     Probe {
         /// Device spec, e.g. owon:/dev/ttyUSB3 or dl24:
@@ -324,8 +341,62 @@ fn report(results: &[cycler_core::cycle::StepResult]) {
     }
 }
 
+fn show_log(lines: usize, follow: bool, path: bool, level: Option<&str>) -> Result<()> {
+    let file = cycler_core::logging::log_file()?;
+    if let Some(level) = level {
+        cycler_core::logging::set_level(level)?;
+        println!("log level {level}");
+        return Ok(());
+    }
+    if path {
+        println!("{}", file.display());
+        return Ok(());
+    }
+    let mut open = std::fs::File::open(&file).with_context(|| file.display().to_string())?;
+    let mut text = Vec::new();
+    open.read_to_end(&mut text)?;
+    let skip = text
+        .split_inclusive(|b| *b == b'\n')
+        .count()
+        .saturating_sub(lines);
+    let mut out = std::io::stdout();
+    for line in text.split_inclusive(|b| *b == b'\n').skip(skip) {
+        out.write_all(line)?;
+    }
+    if !follow {
+        return Ok(());
+    }
+    loop {
+        std::thread::sleep(Duration::from_millis(500));
+        std::io::copy(&mut open, &mut out)?;
+        out.flush()?;
+        let rotated = std::fs::metadata(&file).is_ok_and(|m| {
+            open.stream_position()
+                .is_ok_and(|position| m.len() < position)
+        });
+        if rotated {
+            open = std::fs::File::open(&file)?;
+        }
+    }
+}
+
 fn main() -> std::process::ExitCode {
     let cli = Cli::parse();
+    if let Cmd::Log {
+        lines,
+        follow,
+        path,
+        level,
+    } = &cli.cmd
+    {
+        return match show_log(*lines, *follow, *path, level.as_deref()) {
+            Ok(()) => std::process::ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("{e:#}");
+                std::process::ExitCode::FAILURE
+            }
+        };
+    }
     let _log = match cycler_core::logging::init(env!("CARGO_PKG_VERSION")) {
         Ok(handle) => handle,
         Err(e) => {
@@ -347,6 +418,7 @@ fn run(cli: Cli) -> Result<()> {
     // reaching the run loop must still leave the output off.
     cycler_core::interrupt::install();
     match cli.cmd {
+        Cmd::Log { .. } => unreachable!("handled before the log is opened"),
         Cmd::Probe { spec } => {
             let mut dev: Box<dyn Device> = match device::open_charger(&spec) {
                 Ok(c) => c as Box<dyn Device>,
