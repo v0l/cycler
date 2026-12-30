@@ -6,16 +6,15 @@ All notable changes to Cycler are listed here. The format follows
 
 ## [Unreleased]
 
-### Added
-- Linux packages install udev rules tagging the DL24 and USB serial adapters `uaccess`, so a logged in user gets the device with no group or root.
+## [0.2.3] - 2026-12-30
 
-## [0.2.3] - 2026-12-23
+### Added
+- Cycler writes a rotating log file of run steps, devices and errors. `cycler log` shows or follows it and sets how much it records, also for a run already going.
+- Linux packages install udev rules tagging the DL24 and USB serial adapters `uaccess`, so a logged in user gets the device with no group or root.
+- Releases publish the `.deb` to apt.v0l.io and the `cycler-bin` package to the AUR.
 
 ### Fixed
 - The Arch package depends on the window and graphics libraries Cycler loads, so it no longer panics at start on a clean install.
-
-### Added
-- Releases publish the `.deb` to apt.v0l.io and the `cycler-bin` package to the AUR.
 
 ## [0.2.2] - 2026-11-25
 

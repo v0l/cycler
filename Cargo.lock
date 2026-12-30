@@ -252,10 +252,11 @@ dependencies = [
 [[package]]
 name = "anker_solix"
 version = "0.4.0"
-source = "git+https://github.com/v0l/battery-control#475b1ee5ea8457b65d70b47584c8bacaec67f124"
+source = "git+https://github.com/v0l/battery-control#795699653d987f50b3513c3c760e3a1dd1faad39"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm",
+ "async-trait",
  "btleplug",
  "cbc",
  "cipher 0.4.4",
@@ -587,8 +588,8 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
 name = "battery_control"
-version = "0.1.0"
-source = "git+https://github.com/v0l/battery-control#475b1ee5ea8457b65d70b47584c8bacaec67f124"
+version = "0.3.0"
+source = "git+https://github.com/v0l/battery-control#795699653d987f50b3513c3c760e3a1dd1faad39"
 dependencies = [
  "anker_solix",
  "async-trait",
@@ -640,7 +641,7 @@ checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 [[package]]
 name = "ble_util"
 version = "0.1.0"
-source = "git+https://github.com/v0l/battery-control#475b1ee5ea8457b65d70b47584c8bacaec67f124"
+source = "git+https://github.com/v0l/battery-control#795699653d987f50b3513c3c760e3a1dd1faad39"
 dependencies = [
  "btleplug",
  "uuid",
@@ -2587,7 +2588,7 @@ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 [[package]]
 name = "jbd_bms"
 version = "0.1.0"
-source = "git+https://github.com/v0l/battery-control#475b1ee5ea8457b65d70b47584c8bacaec67f124"
+source = "git+https://github.com/v0l/battery-control#795699653d987f50b3513c3c760e3a1dd1faad39"
 dependencies = [
  "async-trait",
  "ble_util",
@@ -2692,7 +2693,7 @@ dependencies = [
 [[package]]
 name = "jk_bms"
 version = "0.5.0"
-source = "git+https://github.com/v0l/battery-control#475b1ee5ea8457b65d70b47584c8bacaec67f124"
+source = "git+https://github.com/v0l/battery-control#795699653d987f50b3513c3c760e3a1dd1faad39"
 dependencies = [
  "async-trait",
  "btleplug",
@@ -3058,7 +3059,7 @@ dependencies = [
 [[package]]
 name = "modbus_lite"
 version = "0.1.0"
-source = "git+https://github.com/v0l/battery-control#475b1ee5ea8457b65d70b47584c8bacaec67f124"
+source = "git+https://github.com/v0l/battery-control#795699653d987f50b3513c3c760e3a1dd1faad39"
 
 [[package]]
 name = "moxcms"
@@ -3711,7 +3712,7 @@ dependencies = [
 [[package]]
 name = "pace_bms"
 version = "0.1.0"
-source = "git+https://github.com/v0l/battery-control#475b1ee5ea8457b65d70b47584c8bacaec67f124"
+source = "git+https://github.com/v0l/battery-control#795699653d987f50b3513c3c760e3a1dd1faad39"
 dependencies = [
  "async-trait",
  "log",
@@ -4032,7 +4033,7 @@ checksum = "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
 [[package]]
 name = "pylontech_rs485"
 version = "0.1.0"
-source = "git+https://github.com/v0l/battery-control#475b1ee5ea8457b65d70b47584c8bacaec67f124"
+source = "git+https://github.com/v0l/battery-control#795699653d987f50b3513c3c760e3a1dd1faad39"
 dependencies = [
  "async-trait",
  "log",
@@ -4202,7 +4203,7 @@ checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
 [[package]]
 name = "renogy_bms"
 version = "0.1.0"
-source = "git+https://github.com/v0l/battery-control#475b1ee5ea8457b65d70b47584c8bacaec67f124"
+source = "git+https://github.com/v0l/battery-control#795699653d987f50b3513c3c760e3a1dd1faad39"
 dependencies = [
  "async-trait",
  "ble_util",
@@ -4362,7 +4363,7 @@ checksum = "cd0b0ec5f1c1ca621c432a25813d8d60c88abe6d3e08a3eb9cf37d97a0fe3d73"
 [[package]]
 name = "seplos_bms"
 version = "0.1.0"
-source = "git+https://github.com/v0l/battery-control#475b1ee5ea8457b65d70b47584c8bacaec67f124"
+source = "git+https://github.com/v0l/battery-control#795699653d987f50b3513c3c760e3a1dd1faad39"
 dependencies = [
  "async-trait",
  "log",
@@ -4657,7 +4658,7 @@ dependencies = [
 [[package]]
 name = "sok_bms"
 version = "0.1.0"
-source = "git+https://github.com/v0l/battery-control#475b1ee5ea8457b65d70b47584c8bacaec67f124"
+source = "git+https://github.com/v0l/battery-control#795699653d987f50b3513c3c760e3a1dd1faad39"
 dependencies = [
  "async-trait",
  "ble_util",
@@ -4767,7 +4768,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix 1.1.5",
  "windows-sys 0.61.2",
